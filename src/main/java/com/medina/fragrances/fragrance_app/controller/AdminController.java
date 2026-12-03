@@ -80,7 +80,7 @@ public class AdminController {
                 .sorted(Comparator.comparing(Pedido::getId, Comparator.nullsLast(Integer::compareTo)).reversed())
                 .toList();
         List<Usuario> clientes = usuarioService.listarTodos().stream()
-                .filter(usuario -> !"ADMIN".equals(usuario.getRol()))
+                .filter(usuario -> !"ADMIN".equals(usuario.getRol()) && !"DELIVERY".equals(usuario.getRol()))
                 .toList();
         Map<Integer, Long> pedidosPorCliente = pedidoService.contarPedidosPorUsuario();
 
@@ -89,6 +89,7 @@ public class AdminController {
                 : productoService.buscarPorId(editarProducto).orElse(new Producto());
 
         double ventasTotales = pedidos.stream()
+                .filter(PedidoService::esVentaPagada)
                 .map(Pedido::getTotal)
                 .filter(total -> total != null)
                 .mapToDouble(Double::doubleValue)
@@ -101,8 +102,10 @@ public class AdminController {
                 .count();
 
         Usuario admin = obtenerAdminActual(session);
+        Usuario deliveryUser = usuarioService.asegurarDeliveryPrincipal();
 
         model.addAttribute("admin", admin);
+        model.addAttribute("deliveryUser", deliveryUser);
         model.addAttribute("productoForm", productoForm);
         model.addAttribute("productos", productos);
         model.addAttribute("decantForm", editarDecant == null
@@ -285,6 +288,28 @@ public class AdminController {
         session.setAttribute("nombreUsuario", admin.getNombre());
         session.setAttribute("rolUsuario", "ADMIN");
         session.setAttribute("adminAutenticado", true);
+        return "redirect:/admin#configuracion";
+    }
+
+    @PostMapping("/admin/delivery-perfil")
+    public String actualizarPerfilDelivery(@ModelAttribute Usuario deliveryForm, HttpSession session) {
+        if (!esAdmin(session)) {
+            return "redirect:/login?redirect=/admin";
+        }
+
+        Usuario delivery = deliveryForm.getId() != null
+                ? usuarioService.buscarPorId(deliveryForm.getId()).orElse(usuarioService.asegurarDeliveryPrincipal())
+                : usuarioService.asegurarDeliveryPrincipal();
+        delivery.setNombre(deliveryForm.getNombre());
+        delivery.setEmail(deliveryForm.getEmail());
+        delivery.setTelefono(deliveryForm.getTelefono());
+        delivery.setDni(deliveryForm.getDni());
+        delivery.setDireccion(deliveryForm.getDireccion());
+        if (deliveryForm.getPassword() != null && !deliveryForm.getPassword().isBlank()) {
+            delivery.setPassword(deliveryForm.getPassword());
+        }
+        delivery.setRol("DELIVERY");
+        usuarioService.guardar(delivery);
         return "redirect:/admin#configuracion";
     }
 

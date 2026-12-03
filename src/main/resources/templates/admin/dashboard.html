@@ -272,6 +272,14 @@
                 <button type="submit" class="admin-primary-btn"><i class="bi bi-plus-circle"></i> Crear pedido</button>
             </form>
 
+            <div class="admin-order-filters" id="adminOrderFilters">
+                <button type="button" class="admin-filter-btn active" data-filter="ALL">Todos</button>
+                <button type="button" class="admin-filter-btn" data-filter="POR_ATENDER">Por despachar</button>
+                <button type="button" class="admin-filter-btn" data-filter="ENVIADO">En Delivery</button>
+                <button type="button" class="admin-filter-btn" data-filter="ENTREGADO">Entregados</button>
+                <button type="button" class="admin-filter-btn" data-filter="CANCELADO">Cancelados</button>
+            </div>
+
             <div class="admin-table-wrap">
                 <table class="admin-table">
                     <thead>
@@ -284,14 +292,14 @@
                         <th>Pago</th>
                         <th>Entrega</th>
                         <th>Fecha</th>
-                        <th>Estado</th>
+                        <th>Estado y acción rápida</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:if="${pedidos.isEmpty()}">
                         <td colspan="9" class="admin-empty">Todavia no hay pedidos registrados.</td>
                     </tr>
-                    <tr th:each="pedido : ${pedidos}">
+                    <tr th:each="pedido : ${pedidos}" th:attr="data-estado=${pedido.estado}">
                         <td th:text="'#' + ${pedido.id}">#1</td>
                         <td th:text="${pedido.usuario.nombre}">Cliente</td>
                         <td th:text="${pedido.producto.nombre}">Producto</td>
@@ -307,16 +315,44 @@
                         </td>
                         <td th:text="${pedido.fecha != null ? #temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
                         <td>
-                            <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post" class="admin-status-form">
-                                <select name="estado">
-                                    <option value="PENDIENTE" th:selected="${pedido.estado == 'PENDIENTE'}">Pendiente</option>
-                                    <option value="PAGADO" th:selected="${pedido.estado == 'PAGADO'}">Pagado</option>
-                                    <option value="ENVIADO" th:selected="${pedido.estado == 'ENVIADO'}">Enviado</option>
-                                    <option value="ENTREGADO" th:selected="${pedido.estado == 'ENTREGADO'}">Entregado</option>
-                                    <option value="CANCELADO" th:selected="${pedido.estado == 'CANCELADO'}">Cancelado</option>
-                                </select>
-                                <button type="submit"><i class="bi bi-check-lg"></i></button>
-                            </form>
+                            <div class="admin-order-cell"
+                                 th:with="estadoInicial=${(pedido.metodoPago == null or #strings.containsIgnoreCase(pedido.metodoPago, 'yape')) ? 'PAGADO' : 'PENDIENTE'}">
+                                <span class="user-badge"
+                                      th:classappend="' user-badge-' + ${#strings.toLowerCase(pedido.estado)}"
+                                      th:text="${pedido.estado}">PENDIENTE</span>
+
+                                <div class="admin-quick-actions" th:if="${pedido.estado == 'PENDIENTE' or pedido.estado == 'PAGADO'}">
+                                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                                        <input type="hidden" name="estado" value="ENVIADO">
+                                        <button type="submit" class="admin-step-btn ship" title="Despachar al panel de Delivery">
+                                            <i class="bi bi-truck"></i> Enviar
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                                        <input type="hidden" name="estado" value="CANCELADO">
+                                        <button type="submit" class="admin-step-btn cancel" title="Cancelar pedido">
+                                            <i class="bi bi-x-lg"></i> Cancelar
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div class="admin-quick-actions" th:if="${pedido.estado == 'ENVIADO'}">
+                                    <small class="admin-delivery-hint"><i class="bi bi-bicycle"></i> En ruta (Delivery)</small>
+                                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                                        <input type="hidden" name="estado" th:value="${estadoInicial}">
+                                        <button type="submit" class="admin-step-btn pay" title="Volver al estado anterior">
+                                            <i class="bi bi-arrow-counterclockwise"></i>
+                                            <span th:text="${estadoInicial == 'PAGADO' ? 'Pagado' : 'Pendiente'}">Pendiente</span>
+                                        </button>
+                                    </form>
+                                    <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post">
+                                        <input type="hidden" name="estado" value="CANCELADO">
+                                        <button type="submit" class="admin-step-btn cancel" title="Cambiar a cancelado">
+                                            <i class="bi bi-x-lg"></i> Cancelar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
@@ -401,6 +437,29 @@
                 <button type="submit" class="admin-primary-btn"><i class="bi bi-person-gear"></i> Actualizar administrador</button>
             </form>
         </section>
+
+        <section id="configuracion-delivery" class="admin-section admin-card">
+            <div class="admin-section-head">
+                <div>
+                    <span class="admin-kicker">Reparto y logística</span>
+                    <h2>Cuenta del repartidor (Rol DELIVERY)</h2>
+                </div>
+                <a th:href="@{/delivery}" class="admin-pill" style="text-decoration: none;">
+                    <i class="bi bi-truck me-1"></i> Ver panel Delivery
+                </a>
+            </div>
+            <form th:action="@{/admin/delivery-perfil}" th:object="${deliveryUser}" method="post" class="admin-product-form">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{rol}">
+                <label>Nombre <input type="text" th:field="*{nombre}" required></label>
+                <label>Email <input type="email" th:field="*{email}" required></label>
+                <label>DNI <input type="text" th:field="*{dni}" maxlength="8" required></label>
+                <label>Telefono <input type="text" th:field="*{telefono}" maxlength="9" required></label>
+                <label class="admin-field-wide">Base / Dirección <input type="text" th:field="*{direccion}" required></label>
+                <label class="admin-field-wide">Nueva contraseña (dejar en blanco para mantener actual) <input type="password" name="password" placeholder="Nueva contraseña opcional"></label>
+                <button type="submit" class="admin-primary-btn"><i class="bi bi-truck"></i> Actualizar cuenta Delivery</button>
+            </form>
+        </section>
     </main>
 </div>
 
@@ -417,6 +476,24 @@
                 decantPrecio.focus();
             });
         }
+
+        const filterButtons = document.querySelectorAll('#adminOrderFilters .admin-filter-btn');
+        const orderRows = document.querySelectorAll('#pedidos tbody tr[data-estado]');
+        filterButtons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const filter = btn.getAttribute('data-filter');
+                orderRows.forEach(function (row) {
+                    const estado = row.getAttribute('data-estado');
+                    const visible =
+                        filter === 'ALL' ||
+                        (filter === 'POR_ATENDER' && (estado === 'PENDIENTE' || estado === 'PAGADO')) ||
+                        estado === filter;
+                    row.style.display = visible ? '' : 'none';
+                });
+            });
+        });
     });
 </script>
 </body>

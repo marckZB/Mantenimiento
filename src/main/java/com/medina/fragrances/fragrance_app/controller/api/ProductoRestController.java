@@ -1,7 +1,9 @@
 package com.medina.fragrances.fragrance_app.controller.api;
 
 import com.medina.fragrances.fragrance_app.dto.ProductoDto;
+import com.medina.fragrances.fragrance_app.model.Decant;
 import com.medina.fragrances.fragrance_app.model.Producto;
+import com.medina.fragrances.fragrance_app.service.DecantService;
 import com.medina.fragrances.fragrance_app.service.ProductoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,7 +19,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/productos")
@@ -25,9 +29,27 @@ import java.util.List;
 public class ProductoRestController {
 
     private final ProductoService productoService;
+    private final DecantService decantService;
 
-    public ProductoRestController(ProductoService productoService) {
+    public ProductoRestController(ProductoService productoService, DecantService decantService) {
         this.productoService = productoService;
+        this.decantService = decantService;
+    }
+
+    @GetMapping("/stock")
+    public ResponseEntity<Map<String, Integer>> obtenerStockDisponible() {
+        Map<String, Integer> stockMap = new HashMap<>();
+        for (Producto p : productoService.listarTodos()) {
+            if (p.getId() != null) {
+                stockMap.put(String.valueOf(p.getId()), p.getStock() != null ? p.getStock() : 0);
+            }
+        }
+        for (Decant d : decantService.listarTodos()) {
+            if (d.getId() != null) {
+                stockMap.put("decant-" + d.getId(), d.getStock() != null ? d.getStock() : 0);
+            }
+        }
+        return ResponseEntity.ok(stockMap);
     }
 
     @GetMapping

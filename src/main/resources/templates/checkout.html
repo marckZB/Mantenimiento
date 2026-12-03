@@ -70,22 +70,14 @@
                             <small>Ideal si prefieres coordinar por WhatsApp.</small>
                         </span>
                     </label>
-                    <label class="checkout-option">
-                        <input type="radio" name="metodoEntrega" value="Delivery express">
-                        <span>
-                            <i class="bi bi-lightning-charge"></i>
-                            <strong>Delivery express</strong>
-                            <small>Prioridad para Lima Metropolitana.</small>
-                        </span>
-                    </label>
                 </div>
 
                 <div class="checkout-fields">
-                    <label>Direccion de entrega
-                        <input type="text" name="direccionEntrega" th:value="${usuario.direccion}" placeholder="Av. ejemplo 123, distrito" required>
+                    <label id="field-direccion-wrap">Direccion de entrega
+                        <input type="text" id="field-direccion" name="direccionEntrega" th:value="${usuario.direccion}" placeholder="Av. ejemplo 123, distrito" required>
                     </label>
-                    <label>Telefono de contacto
-                        <input type="tel" name="telefonoContacto" th:value="${usuario.telefono}" placeholder="999888777" required>
+                    <label id="field-telefono-wrap">Telefono de contacto
+                        <input type="tel" id="field-telefono" name="telefonoContacto" th:value="${usuario.telefono}" placeholder="999888777" required>
                     </label>
                     <label class="checkout-wide">Referencia
                         <input type="text" name="referencia" placeholder="Departamento, piso, persona que recibe, etc.">
@@ -107,14 +99,6 @@
                             <i class="bi bi-phone"></i>
                             <strong>Yape / Plin</strong>
                             <small>Se coordina el comprobante al confirmar.</small>
-                        </span>
-                    </label>
-                    <label class="checkout-option">
-                        <input type="radio" name="metodoPago" value="Transferencia bancaria">
-                        <span>
-                            <i class="bi bi-bank"></i>
-                            <strong>Transferencia</strong>
-                            <small>BCP, Interbank o BBVA.</small>
                         </span>
                     </label>
                     <label class="checkout-option">
@@ -154,7 +138,7 @@
                     <i class="bi bi-lock-fill"></i>
                     Confirmar pedido
                 </button>
-                <p class="checkout-note">Al confirmar, tu compra quedara registrada en el panel de administrador como pedido pendiente.</p>
+                <p class="checkout-note">Al confirmar, tu compra quedara registrada en el panel de administrador.</p>
             </aside>
         </form>
     </div>
@@ -164,6 +148,27 @@
 <script th:src="@{/main/main.js}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  const entregaRadios = document.querySelectorAll('input[name="metodoEntrega"]');
+  const direccionWrap = document.getElementById('field-direccion-wrap');
+  const telefonoWrap = document.getElementById('field-telefono-wrap');
+  const direccionInput = document.getElementById('field-direccion');
+  const telefonoInput = document.getElementById('field-telefono');
+
+  function actualizarCamposEntrega() {
+    const seleccionada = document.querySelector('input[name="metodoEntrega"]:checked');
+    const esRecojo = seleccionada && seleccionada.value === 'Recojo coordinado';
+
+    direccionWrap.style.display = esRecojo ? 'none' : '';
+    telefonoWrap.style.display = esRecojo ? 'none' : '';
+    direccionInput.required = !esRecojo;
+    telefonoInput.required = !esRecojo;
+    direccionInput.disabled = esRecojo;
+    telefonoInput.disabled = esRecojo;
+  }
+
+  entregaRadios.forEach(radio => radio.addEventListener('change', actualizarCamposEntrega));
+  actualizarCamposEntrega();
+
   const cart = JSON.parse(localStorage.getItem('medinaCart')) || [];
   const itemsEl = document.getElementById('checkout-items');
   const hiddenEl = document.getElementById('checkout-hidden-fields');

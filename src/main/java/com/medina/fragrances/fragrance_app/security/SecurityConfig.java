@@ -81,6 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/productos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/productos/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/delivery/**").hasAnyRole("DELIVERY", "ADMIN")
                         .requestMatchers("/checkout/**").hasAnyRole("CLIENTE", "ADMIN")
                         .requestMatchers("/carrito", "/carrito.html").hasAnyRole("CLIENTE", "ADMIN")
                         .requestMatchers("/usuario/**").hasAnyRole("CLIENTE", "ADMIN")
@@ -119,6 +120,10 @@ public class SecurityConfig {
 
                 if ("ADMIN".equals(usuario.getRol())) {
                     response.sendRedirect(request.getContextPath() + "/admin");
+                    return;
+                }
+                if ("DELIVERY".equals(usuario.getRol())) {
+                    response.sendRedirect(request.getContextPath() + "/delivery");
                     return;
                 }
             }

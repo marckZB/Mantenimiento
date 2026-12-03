@@ -64,6 +64,7 @@ public class AuthController {
                                @RequestParam(value = "redirect", required = false, defaultValue = "/") String redirect,
                                Model model) {
         usuarioService.asegurarAdminPrincipal();
+        usuarioService.asegurarDeliveryPrincipal();
         model.addAttribute("usuario", new Usuario());
         model.addAttribute("redirectUrl", redirect);
         if (registrado != null) {

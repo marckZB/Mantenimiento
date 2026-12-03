@@ -36,5 +36,6 @@ public class GlobalModelControllerAdvice {
 
         model.addAttribute("nombreUsuario", nombreSesion);
         model.addAttribute("esAdmin", "ADMIN".equals(rolSesion));
+        model.addAttribute("esDelivery", "DELIVERY".equals(rolSesion));
     }
 }

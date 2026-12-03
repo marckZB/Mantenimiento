@@ -48,8 +48,8 @@ public class ReporteVentasService {
     }
 
     /**
-     * Genera un archivo .xlsx con las ventas del mes indicado.
-     * Se excluyen los pedidos con estado CANCELADO.
+     * Genera un archivo .xlsx con las ventas pagadas del mes indicado.
+     * Excluye pedidos pendientes, cancelados y contra entrega aun no entregados.
      */
     @Transactional(readOnly = true)
     public byte[] generarExcelVentasMes(YearMonth mes) {
@@ -57,7 +57,7 @@ public class ReporteVentasService {
         LocalDateTime fin = mes.plusMonths(1).atDay(1).atStartOfDay();
 
         List<Pedido> ventas = pedidoRepository.findByRangoFecha(inicio, fin).stream()
-                .filter(pedido -> !"CANCELADO".equals(pedido.getEstado()))
+                .filter(PedidoService::esVentaPagada)
                 .toList();
 
         try (Workbook workbook = new XSSFWorkbook();

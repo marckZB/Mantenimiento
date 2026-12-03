@@ -54,6 +54,9 @@ public class Pedido {
     @Column(name = "notas", length = 500)
     private String notas;
 
+    @Column(name = "decant_id")
+    private Integer decantId;
+
     @PrePersist
     public void prePersist() {
         this.fecha = LocalDateTime.now();
@@ -85,4 +88,6 @@ public class Pedido {
     public void setTelefonoContacto(String telefonoContacto) { this.telefonoContacto = telefonoContacto; }
     public String getNotas() { return notas; }
     public void setNotas(String notas) { this.notas = notas; }
+    public Integer getDecantId() { return decantId; }
+    public void setDecantId(Integer decantId) { this.decantId = decantId; }
 }

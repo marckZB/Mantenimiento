@@ -71,6 +71,38 @@ public class UsuarioService {
         return usuarioRepository.save(admin);
     }
 
+    /**
+     * Garantiza la existencia de una cuenta principal con rol DELIVERY para el modulo de repartos.
+     */
+    @Transactional
+    public Usuario asegurarDeliveryPrincipal() {
+        Optional<Usuario> deliveryExistente = usuarioRepository.findFirstByRol("DELIVERY");
+        if (deliveryExistente.isPresent()) {
+            return asegurarPasswordCifrado(deliveryExistente.get());
+        }
+
+        Optional<Usuario> existente = usuarioRepository.findByEmail("delivery@medinafragrances.com")
+                .or(() -> usuarioRepository.findByDni("70000001"));
+
+        if (existente.isPresent()) {
+            Usuario delivery = existente.get();
+            if (!"DELIVERY".equals(delivery.getRol())) {
+                delivery.setRol("DELIVERY");
+            }
+            return asegurarPasswordCifrado(delivery);
+        }
+
+        Usuario delivery = new Usuario();
+        delivery.setNombre("Repartidor Medina");
+        delivery.setEmail("delivery@medinafragrances.com");
+        delivery.setPassword(passwordEncoder.encode("delivery123"));
+        delivery.setTelefono("999777666");
+        delivery.setDni("70000001");
+        delivery.setDireccion("Centro de Despacho Medina");
+        delivery.setRol("DELIVERY");
+        return usuarioRepository.save(delivery);
+    }
+
     // Buscar usuario por email (para login)
     @Transactional(readOnly = true)
     public Optional<Usuario> buscarPorEmail(String email) {

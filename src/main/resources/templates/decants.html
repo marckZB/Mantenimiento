@@ -87,22 +87,28 @@
                 >
               </li>
               <li th:if="${esAdmin}"><hr class="dropdown-divider" /></li>
-              <li>
+              <li th:if="${esDelivery}">
+                <a class="dropdown-item" th:href="@{/delivery}">
+                  <i class="bi bi-truck me-2"></i>Panel Delivery</a
+                >
+              </li>
+              <li th:if="${esDelivery}"><hr class="dropdown-divider" /></li>
+              <li th:if="${!esDelivery}">
                 <a class="dropdown-item" th:href="@{/usuario}">
                   <i class="bi bi-person-circle me-2"></i>Mi cuenta</a
                 >
               </li>
-              <li>
+              <li th:if="${!esDelivery}">
                 <a class="dropdown-item" th:href="@{/usuario/pedidos}">
                   <i class="bi bi-receipt me-2"></i>Mis pedidos</a
                 >
               </li>
-              <li>
+              <li th:if="${!esDelivery}">
                 <a class="dropdown-item" th:href="@{/usuario/perfil}">
                   <i class="bi bi-person-gear me-2"></i>Mi perfil</a
                 >
               </li>
-              <li><hr class="dropdown-divider" /></li>
+              <li th:if="${!esDelivery}"><hr class="dropdown-divider" /></li>
               <li>
                 <a class="dropdown-item text-danger" href="/cerrar-sesion">
                   <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a
@@ -135,22 +141,6 @@
       </div>
     </nav>
 
-    <!-- Breadcrumb -->
-    <div class="bg-light py-3">
-      <div class="container">
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item">
-              <a href="index.html" class="text-decoration-none text-muted"
-                >Home</a
-              >
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">Decants</li>
-          </ol>
-        </nav>
-      </div>
-    </div>
-
     <!-- Main Content -->
     <main class="decants-page py-5">
       <div class="container">
@@ -172,6 +162,7 @@
                        data-name=${decant.nombre},
                        data-brand=${decant.marca},
                        data-price=${decant.precio},
+                       data-stock=${decant.stock},
                        data-image=${decant.imageUrl},
                        data-description=${decant.descripcion}"
             >
@@ -183,8 +174,15 @@
               <div class="product-info mt-3 p-3 text-center">
                 <p class="text-muted small text-uppercase mb-1" th:text="${decant.marca}">Marca</p>
                 <h5 class="product-name mb-2" th:text="${decant.nombre}">Nombre</h5>
-                <p class="decant-price-label">Desde <strong th:text="'S/. ' + ${(decant.precio % 1 == 0) ? #numbers.formatDecimal(decant.precio, 1, 0) : #numbers.formatDecimal(decant.precio, 1, 2)}">S/. 0</strong></p>
-                <button type="button" class="btn btn-outline-dark w-100 btn-view-product btn-dynamic-decant">VER PRODUCTO</button>
+                <p class="decant-price-label mb-1">Desde <strong th:text="'S/. ' + ${(decant.precio % 1 == 0) ? #numbers.formatDecimal(decant.precio, 1, 0) : #numbers.formatDecimal(decant.precio, 1, 2)}">S/. 0</strong></p>
+                <p class="small text-success mb-2" th:if="${decant.stock > 0}">
+                  <i class="bi bi-check-circle-fill"></i> En stock (<span th:text="${decant.stock}">0</span>)
+                </p>
+                <p class="small text-danger mb-2" th:if="${decant.stock <= 0}">
+                  <i class="bi bi-x-circle-fill"></i> Sin stock
+                </p>
+                <button type="button" class="btn btn-outline-dark w-100 btn-view-product btn-dynamic-decant"
+                        th:disabled="${decant.stock <= 0}">VER PRODUCTO</button>
               </div>
             </div>
           </div>
@@ -264,19 +262,22 @@
                 </div>
 
                 <div class="mb-4">
-                  <p class="small text-muted lh-base" id="modalDesc">
+                  <p class="small text-muted lh-base mb-2" id="modalDesc">
                     Descripción del producto...
                   </p>
+                  <p class="small fw-semibold mb-0" id="modalStock"></p>
                 </div>
 
                 <div class="d-grid gap-2">
                   <button
+                    id="decantModalAddBtn"
                     class="btn btn-dark w-100 py-3"
                     onclick="addToCartFromModal()"
                   >
                     AGREGAR AL CARRITO
                   </button>
                   <button
+                    id="decantModalBuyBtn"
                     class="btn btn-outline-dark w-100 py-3"
                     onclick="buyNowFromModal()"
                   >
@@ -421,6 +422,6 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="main/main.js"></script>
+    <script th:src="@{/main/main.js}"></script>
   </body>
 </html>

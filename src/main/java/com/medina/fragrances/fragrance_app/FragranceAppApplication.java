@@ -23,6 +23,7 @@ public class FragranceAppApplication {
 			productoService.cargarProductosIniciales();
 			decantService.cargarDecantsIniciales();
 			usuarioService.asegurarAdminPrincipal();
+			usuarioService.asegurarDeliveryPrincipal();
 		};
 	}
 }
