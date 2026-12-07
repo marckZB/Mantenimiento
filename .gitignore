@@ -35,3 +35,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Mantenimiento: no versionar copias ni credenciales ###
+/maintenance/backups/
+/maintenance/rclone.conf
+/maintenance/.env

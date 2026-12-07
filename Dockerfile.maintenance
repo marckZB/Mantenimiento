@@ -1,0 +1,23 @@
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        bash \
+        ca-certificates \
+        coreutils \
+        curl \
+        default-mysql-client \
+        grep \
+        gzip \
+        rclone \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/medina-maintenance
+
+COPY maintenance/scripts/ ./scripts/
+
+RUN chmod 0755 ./scripts/*.sh
+
+CMD ["/opt/medina-maintenance/scripts/ciclo_respaldo.sh"]

@@ -6,3 +6,7 @@ target/
 replay_pid*.log
 .idea/
 *.iml
+maintenance/backups/
+maintenance/rclone.conf
+maintenance/.env
+*.sql.gz
